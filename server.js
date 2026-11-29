@@ -851,3 +851,14 @@ function shutdown(sig) { // let in-flight requests (and a running backup) finish
 }
 process.on('SIGTERM', () => shutdown('SIGTERM'));
 process.on('SIGINT', () => shutdown('SIGINT'));
+const { sendIncompleteProfileEmail } = require('./mailer');
+
+app.post('/webhook/profile-incomplete', async (req, res) => {
+  const { email } = req.body;
+  if (email) {
+    await sendIncompleteProfileEmail(email);
+    res.status(200).send('Email trigger processed');
+  } else {
+    res.status(400).send('Email missing');
+  }
+});
