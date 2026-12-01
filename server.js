@@ -74,7 +74,7 @@ CREATE TABLE IF NOT EXISTS profile_views (
   view_count INTEGER DEFAULT 0);
 );
 CREATE TABLE IF NOT EXISTS site_visits ( id INTEGER PRIMARY KEY AUTOINCREMENT, visits INTEGER DEFAULT 0 );
-
+ );
 
 
 
