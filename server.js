@@ -86,6 +86,7 @@ db.exec(`CREATE TABLE IF NOT EXISTS site_visits (
 
 
 
+
 const now = () => new Date().toISOString();
 
 // Upgrade databases created before reports recorded where they came from.
