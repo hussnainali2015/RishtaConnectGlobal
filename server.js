@@ -68,7 +68,7 @@ CREATE TABLE IF NOT EXISTS backup_log(id INTEGER PRIMARY KEY AUTOINCREMENT, star
 CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY AUTOINCREMENT, admin TEXT, action TEXT, payment_id TEXT, reason TEXT, at TEXT);
 CREATE INDEX IF NOT EXISTS audit_action ON audit(action,id);
 CREATE TRIGGER IF NOT EXISTS audit_no_update BEFORE UPDATE ON audit BEGIN SELECT RAISE(ABORT,'audit log is append-only'); END;
-CREATE TRIGGER IF NOT EXISTS audit_no_delete BEFORE DELETE ON audit BEGIN SELECT RAISE(ABORT,'audit log is append-only');
+CREATE TRIGGER IF NOT EXISTS audit_no_delete BEFORE DELETE ON audit BEGIN SELECT RAISE(ABORT,'audit log is append-only'); END;
 CREATE TABLE IF NOT EXISTS profile_views (
   profile_email TEXT PRIMARY KEY,
   view_count INTEGER DEFAULT 0
