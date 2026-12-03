@@ -1,4 +1,4 @@
-no'use strict';
+'use strict';
 /**
  * Rishta Connect Global - backend (Node 18+)
  * Google sign-in, free profile registration, search, chat, brokers, moderation, admin API.
