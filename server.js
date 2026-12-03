@@ -5,6 +5,7 @@
  * The site is informational and free: it takes no payments and keeps no financial data.
  */
 require('dotenv').config();
+const logger = require('./logger');
 const path = require('path');
 const crypto = require('crypto');
 const express = require('express');
