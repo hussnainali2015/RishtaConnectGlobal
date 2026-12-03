@@ -170,7 +170,7 @@ app.post('/api/auth/apple', csrf, wrap(async (req, res) => {
     u = db.prepare('SELECT * FROM users WHERE email=?').get(email);
     if (u && u.apple_sub && u.apple_sub !== sub) return res.status(409).json({ error: 'This email is linked to a different Apple account.' });
     if (u) db.prepare('UPDATE users SET apple_sub=? WHERE email=?').run(sub, email); // same verified email as an existing member: same person
-    else { db.prepare('INSERT INTO users(email,name,provider,apple_sub,created_at) VALUES(?,?,?,?,?)').run(email, name, 'apple', sub, now()); u = { email }; }
+    else { db.prepare('INSERT INTO users(status, email, name, provider, apple_sub, created_at) VALUES(\'approved\', ?, ?, ?, ?, ?)').run(email, name, 'apple', sub, now()); u = { email }; }
   }
   if (name) db.prepare("UPDATE users SET name=? WHERE email=? AND (name IS NULL OR name='')").run(name, u.email);
   issue(res, u.email); res.json({ ok: true });
