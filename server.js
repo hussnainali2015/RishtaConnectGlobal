@@ -107,6 +107,7 @@ app.use(helmet({ contentSecurityPolicy: { directives: {
   crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' }, // Google and Apple sign-in talk to the page from a popup; the default 'same-origin' would cut that link
 } ));
 app.use(cookieParser());
+app.use(logger);
 
 app.use(express.json({ limit: '50kb' }));
 app.use('/api/', rateLimit({ windowMs: 60_000, limit: Number(E.API_RATE_LIMIT) || 60, standardHeaders: true, legacyHeaders: false }));
