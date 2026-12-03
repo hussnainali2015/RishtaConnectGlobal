@@ -1,4 +1,4 @@
-'use strict';
+no'use strict';
 /**
  * Rishta Connect Global - backend (Node 18+)
  * Google sign-in, free profile registration, search, chat, brokers, moderation, admin API.
@@ -72,7 +72,7 @@ CREATE TRIGGER IF NOT EXISTS audit_no_delete BEFORE DELETE ON audit BEGIN SELECT
 CREATE TABLE IF NOT EXISTS profile_views (
   profile_email TEXT PRIMARY KEY,
   view_count INTEGER DEFAULT 0);
-}
+
 );
 
 
