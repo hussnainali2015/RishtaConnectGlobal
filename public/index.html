@@ -457,7 +457,7 @@ ${backupSec()}${auditSec()}</div>`}};
 
 /* ---- actions ---- */
 function closeM(){$('#modal').innerHTML=''}
-function login(n=0){$('#modal').innerHTML=`<div class="modal" onclick="if(event.target==this)closeM()"><div class="card"><h2>Welcome</h2><p class="mu">Sign in to create your profile.</p><div id="gbtn" style="min-height:44px"></div><div id="sihint" class="lock" style="display:none;margin-top:12px"></div><p class="mu" style="margin-top:12px">By continuing you agree to: <a href="/terms" target="_blank" rel="noopener">Terms</a> · <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a></p></div></div>`;initG(0)}
+function login(n=0){$('#modal').innerHTML=`<div class="modal" style="display:grid" onclick="if(event.target==this)closeM()"><div class="card"><h2>Welcome</h2><p class="mu">Sign in to create your profile.</p><div id="gbtn" style="min-height:44px"></div><div id="sihint" class="lock" style="display:none;margin-top:12px"></div><p class="mu" style="margin-top:12px">By continuing you agree to:<a href="/terms" target="_blank" rel="noopener">Terms</a> · <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a></p></div>`;initf(G)}
 function siHint(m){const h=$('#sihint');if(h&&m){h.style.display='block';h.innerHTML=(h.dataset.t?h.innerHTML+'<br>':'')+esc(m);h.dataset.t=1}}
 function siCheck(){if(!cfg)return;const o=location.origin;
  if(cfg.baseUrl&&o!==cfg.baseUrl)siHint('You opened the site at '+o+' but it is set up for '+cfg.baseUrl+'. Google sign-in only works at the registered address. Open '+cfg.baseUrl+' instead.');
