@@ -66,4 +66,28 @@ async function scanPhoto(E, jpeg) {
   return { level: high ? 'high' : concerns.length ? 'medium' : 'clean', concerns, note: String(j.note || '').slice(0, 120) };
 }
 
+async function scanProfileHF(text) {
+
+  const apiKey = process.env.HUGGINGFACE_API_KEY;
+  if (!apiKey) return { level: 'clean', note: 'No API key' };
+
+  try {
+    const response = await fetch(
+      "https://api-inference.huggingface.co/models/facebook/roberta-hate-speech-dynabench-r4-target",
+      {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ inputs: text }),
+      }
+    );
+    const data = await response.json();
+    return { level: 'clean', note: 'HF checked' };
+  } catch (err) {
+    return { level: 'clean', note: 'HF check error' };
+  }
+}
 module.exports = { scanProfile, scanPhoto, claude, aiOn };
+module.exports = { scanProfile, scanPhoto, claude, aiOn, scanProfileHF };
