@@ -18,7 +18,7 @@ module.exports = function (db, E, mstatus) {
   const api = { enabled, pending: () => dirty.size + gone.size };
   if (!enabled) { api.sync = api.remove = () => {}; api.backfill = async () => {}; api.flush = async () => {}; return api; }
 
-const headers = extra => ({ apikey: key, ...extra }
+const headers = extra => ({ apikey: key, ...extra });
 
   const url = q => `${base}/rest/v1/${encodeURIComponent(table)}${q || ''}`;
   function explain(status, body) {
