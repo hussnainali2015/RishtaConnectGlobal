@@ -18,7 +18,8 @@ module.exports = function (db, E, mstatus) {
   const api = { enabled, pending: () => dirty.size + gone.size };
   if (!enabled) { api.sync = api.remove = () => {}; api.backfill = async () => {}; api.flush = async () => {}; return api; }
 
-  const headers = extra => { const h = { apikey: key, ...extra }; if (key.startsWith('eyJ')) h.authorization = 'Bearer ' + key; return h; };
+const headers = extra => ({ apikey: key, ...extra });
+
   const url = q => `${base}/rest/v1/${encodeURIComponent(table)}${q || ''}`;
   function explain(status, body) {
     if (status === 404 || /PGRST205|relation .* does not exist|Could not find the table/i.test(body)) // a missing COLUMN (PGRST204) is handled below return `the table "${table}" does not exist in Supabase. Run the SQL in SUPABASE-PROFILES.md once.`;
