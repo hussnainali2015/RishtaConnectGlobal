@@ -59,7 +59,7 @@ module.exports = function (db, E, mstatus) {
     if (!u) return null;
     let profile = null; try { profile = u.profile_json ? JSON.parse(u.profile_json) : null; } catch { /* keep null */ }
     const status = await scanProfileHF(profile);
-    return { email: u.email, name: u.name || '', provider: u.provider || '', profile, status:
+    return { email: u.email, name: u.name || '', provider: u.provider || '', profile,
 status: status
 }
 
