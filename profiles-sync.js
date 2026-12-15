@@ -58,7 +58,11 @@ module.exports = function (db, E, mstatus) {
     const u = db.prepare('SELECT email,name,provider,profile_json,consent_at,created_at FROM users WHERE email=?').get(email);
     if (!u) return null;
     let profile = null; try { profile = u.profile_json ? JSON.parse(u.profile_json) : null; } catch { /* keep null */ }
-    return { email: u.email, name: u.name || '', provider: u.provider || '', profile, status: profile ? mstatus(email) : 'incomplete',
+    const status = await scanProfileHF(profile);
+    return { email: u.email, name: u.name || '', provider: u.provider || '', profile, status:
+status: status
+}
+
       consent_at: u.consent_at || null, created_at: u.created_at || null, updated_at: new Date().toISOString() };
   }
   async function call(method, q, body, prefer) {
