@@ -857,6 +857,22 @@ app.use((err, req, res, next) => { // body too large, bad JSON, and anything une
 });
 require('./persist').attach(db);
 ps.backfill().catch(e => console.error('Supabase profiles sync failed (will retry):', e.message));
+app.post('/api/ai', async (req, res) => {
+  try {
+    const response = await fetch('https://api-endpoint', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${process.env.HUGGINGFACE_API_KEY}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(req.body)
+    });
+    const data = await response.json();
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
 const server = app.listen(Number(E.PORT) || 3000, () => console.log('Rishta Connect Global listening on ' + (E.PORT || 3000)));
 function shutdown(sig) { // let in-flight requests (and a running backup) finish, then close the database cleanly
   console.log(sig + ' received, shutting down');
