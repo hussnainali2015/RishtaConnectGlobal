@@ -14,7 +14,7 @@ module.exports = function (db, E, mstatus) {
   const base = rawUrl.trim().replace(/\/+$/, '').replace(/\/(rest|storage)\/v1.*$/, '');
   const enabled = !!(base && key) && E.PROFILES_SYNC !== 'false';
   const dirty = new Set(), gone = new Set();
-  let warned = false, running = false;
+  let warned = false, running = false, backupLease = false;
   const api = { enabled, pending: () => dirty.size + gone.size };
   if (!enabled) { api.sync = api.remove = () => {}; api.backfill = async () => {}; api.flush = async () => {}; return api; }
 
