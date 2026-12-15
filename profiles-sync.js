@@ -54,7 +54,7 @@ module.exports = function (db, E, mstatus) {
     return problems;
   }
   api.checkSchema = checkSchema;
-  function row(email) {
+  async function row(email) {
     const u = db.prepare('SELECT email,name,provider,profile_json,consent_at,created_at FROM users WHERE email=?').get(email);
     if (!u) return null;
     let profile = null; try { profile = u.profile_json ? JSON.parse(u.profile_json) : null; } catch { /* keep null */ }
