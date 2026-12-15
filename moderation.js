@@ -89,5 +89,4 @@ async function scanProfileHF(text) {
     return { level: 'clean', note: 'HF check error' };
   }
 }
-module.exports = { scanProfile, scanPhoto, claude, aiOn };
 module.exports = { scanProfile, scanPhoto, claude, aiOn, scanProfileHF };
