@@ -60,9 +60,6 @@ const headers = extra => ({ apikey: key, ...extra });
     if (!u) return null;
     let profile = null; try { profile = u.profile_json ? JSON.parse(u.profile_json) : null; } catch { /* keep null */ }
 return { email: u.email, name: u.name || '', provider: u.provider || '', profile, status };
-
-      consent_at: u.consent_at || null, created_at: u.created_at || null, updated_at: new Date().toISOString() };
-  }
   async function call(method, q, body, prefer) {
     const r = await fetch(url(q), { method, headers: headers({ 'content-type': 'application/json', ...(prefer ? { Prefer: prefer } : {}) }), body: body ? JSON.stringify(body) : undefined });
     if (!r.ok) throw new Error(explain(r.status, await r.text().catch(() => '')));
