@@ -31,7 +31,7 @@ const admins = new Set((E.ADMIN_EMAILS || '').split(',').map(s => s.trim().toLow
 /* ---------- database ---------- */
 const db = new Database(E.DB_FILE || path.join(__dirname, 'rishta.db'));
 db.pragma('journal_mode = WAL');
-db.exec(`;
+db.exec(`);
 CREATE TABLE IF NOT EXISTS users(email TEXT PRIMARY KEY, name TEXT, provider TEXT, profile_json TEXT, created_at TEXT);
 CREATE TABLE IF NOT EXISTS verification(email TEXT PRIMARY KEY, identity INTEGER DEFAULT 0, photo INTEGER DEFAULT 0, background INTEGER DEFAULT 0, revoked_at TEXT, updated_at TEXT);
 CREATE TABLE IF NOT EXISTS member_status(email TEXT PRIMARY KEY, status TEXT NOT NULL, reason TEXT, updated_at TEXT);
