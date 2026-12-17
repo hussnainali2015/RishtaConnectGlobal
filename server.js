@@ -70,19 +70,7 @@ CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY AUTOINCREMENT, admin TEX
 CREATE INDEX IF NOT EXISTS audit_action ON audit(action,id);
 CREATE TRIGGER IF NOT EXISTS audit_no_update BEFORE UPDATE ON audit BEGIN SELECT RAISE(ABORT,'audit log is append-only'); END;
 CREATE TRIGGER IF NOT EXISTS audit_no_delete BEFORE DELETE ON audit BEGIN SELECT RAISE(ABORT,'audit log is append-only'); END;
-
-
-
-
-
-
-
-
-
-
-
-
-
+);
 const now = () => new Date().toISOString();
 
 // Upgrade databases created before reports recorded where they came from.
