@@ -29,23 +29,24 @@ if (BK.on && !/^[0-9a-f]{64}$/i.test(E.BACKUP_KEY || '')) { console.error('BACKU
 const admins = new Set((E.ADMIN_EMAILS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean));
 
 /* ---------- database ---------- */
+
 const db = new Database(E.DB_FILE || path.join(__dirname, 'rishta.db'));
 db.pragma('journal_mode = WAL');
-db.exec('
+db.exec(`
 CREATE TABLE IF NOT EXISTS users(email TEXT PRIMARY KEY, name TEXT, provider TEXT, profile_json TEXT, created_at TEXT);
 CREATE TABLE IF NOT EXISTS verification(email TEXT PRIMARY KEY, identity INTEGER DEFAULT 0, photo INTEGER DEFAULT 0, background INTEGER DEFAULT 0, revoked_at TEXT, updated_at TEXT);
 CREATE TABLE IF NOT EXISTS member_status(email TEXT PRIMARY KEY, status TEXT NOT NULL, reason TEXT, updated_at TEXT);
 CREATE TABLE IF NOT EXISTS brokers(email TEXT PRIMARY KEY, profile_json TEXT NOT NULL, status TEXT NOT NULL, reason TEXT, created_at TEXT, updated_at TEXT);
 CREATE TABLE IF NOT EXISTS broker_reviews(
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  broker TEXT NOT NULL,                      -- the broker's account email (brokers.email)
-  reviewer TEXT NOT NULL,                    -- the member's account email (users.email)
+  broker TEXT NOT NULL,
+  reviewer TEXT NOT NULL,
   rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5),
-  body TEXT NOT NULL DEFAULT '',             -- optional text, at most 600 characters
+  body TEXT NOT NULL DEFAULT '',
   status TEXT NOT NULL DEFAULT 'published' CHECK(status IN ('published','hidden')),
   hidden_reason TEXT, hidden_by TEXT, hidden_at TEXT,
   created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
-  UNIQUE(broker, reviewer)                   -- one review per member per broker
+  UNIQUE(broker, reviewer)
 );
 CREATE INDEX IF NOT EXISTS idx_reviews_broker ON broker_reviews(broker, status, created_at DESC);
 CREATE TABLE IF NOT EXISTS review_flags(review_id INTEGER NOT NULL, reporter TEXT NOT NULL, reason TEXT, created_at TEXT, PRIMARY KEY(review_id, reporter));
@@ -70,7 +71,8 @@ CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY AUTOINCREMENT, admin TEX
 CREATE INDEX IF NOT EXISTS audit_action ON audit(action,id);
 CREATE TRIGGER IF NOT EXISTS audit_no_update BEFORE UPDATE ON audit BEGIN SELECT RAISE(ABORT,'audit log is append-only'); END;
 CREATE TRIGGER IF NOT EXISTS audit_no_delete BEFORE DELETE ON audit BEGIN SELECT RAISE(ABORT,'audit log is append-only'); END;
-(;
+`);
+
 
 
 const now = () => new Date().toISOString();
