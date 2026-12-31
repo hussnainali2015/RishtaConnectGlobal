@@ -14,12 +14,11 @@ module.exports = function (db, E, mstatus) {
   const base = rawUrl.trim().replace(/\/+$/, '').replace(/\/(rest|storage)\/v1.*$/, '');
   const enabled = !!(base && key) && E.PROFILES_SYNC !== 'false';
   const dirty = new Set(), gone = new Set();
-  let warned = false, running = false, backupLease = false;
+  let warned = false, running = false;
   const api = { enabled, pending: () => dirty.size + gone.size };
   if (!enabled) { api.sync = api.remove = () => {}; api.backfill = async () => {}; api.flush = async () => {}; return api; }
 
-const headers = extra => ({ apikey: key, ...extra });
-
+  const headers = extra => { const h = { apikey: key, ...extra }; if (key.startsWith('eyJ')) h.authorization = 'Bearer ' + key; return h; };
   const url = q => `${base}/rest/v1/${encodeURIComponent(table)}${q || ''}`;
   function explain(status, body) {
     if (status === 404 || /PGRST205|relation .* does not exist|Could not find the table/i.test(body)) // a missing COLUMN (PGRST204) is handled below return `the table "${table}" does not exist in Supabase. Run the SQL in SUPABASE-PROFILES.md once.`;
@@ -55,11 +54,13 @@ const headers = extra => ({ apikey: key, ...extra });
     return problems;
   }
   api.checkSchema = checkSchema;
-  async function row(email) {
+  function row(email) {
     const u = db.prepare('SELECT email,name,provider,profile_json,consent_at,created_at FROM users WHERE email=?').get(email);
     if (!u) return null;
     let profile = null; try { profile = u.profile_json ? JSON.parse(u.profile_json) : null; } catch { /* keep null */ }
-return { email: u.email, name: u.name || '', provider: u.provider || '', profile, status };
+    return { email: u.email, name: u.name || '', provider: u.provider || '', profile, status: profile ? mstatus(email) : 'incomplete',
+      consent_at: u.consent_at || null, created_at: u.created_at || null, updated_at: new Date().toISOString() };
+  }
   async function call(method, q, body, prefer) {
     const r = await fetch(url(q), { method, headers: headers({ 'content-type': 'application/json', ...(prefer ? { Prefer: prefer } : {}) }), body: body ? JSON.stringify(body) : undefined });
     if (!r.ok) throw new Error(explain(r.status, await r.text().catch(() => '')));
