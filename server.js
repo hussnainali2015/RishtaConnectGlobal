@@ -5,7 +5,6 @@
  * The site is informational and free: it takes no payments and keeps no financial data.
  */
 require('dotenv').config();
-const logger = require('./logger');
 const path = require('path');
 const crypto = require('crypto');
 const express = require('express');
@@ -29,7 +28,6 @@ if (BK.on && !/^[0-9a-f]{64}$/i.test(E.BACKUP_KEY || '')) { console.error('BACKU
 const admins = new Set((E.ADMIN_EMAILS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean));
 
 /* ---------- database ---------- */
-
 const db = new Database(E.DB_FILE || path.join(__dirname, 'rishta.db'));
 db.pragma('journal_mode = WAL');
 db.exec(`
@@ -39,14 +37,14 @@ CREATE TABLE IF NOT EXISTS member_status(email TEXT PRIMARY KEY, status TEXT NOT
 CREATE TABLE IF NOT EXISTS brokers(email TEXT PRIMARY KEY, profile_json TEXT NOT NULL, status TEXT NOT NULL, reason TEXT, created_at TEXT, updated_at TEXT);
 CREATE TABLE IF NOT EXISTS broker_reviews(
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  broker TEXT NOT NULL,
-  reviewer TEXT NOT NULL,
+  broker TEXT NOT NULL,                      -- the broker's account email (brokers.email)
+  reviewer TEXT NOT NULL,                    -- the member's account email (users.email)
   rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5),
-  body TEXT NOT NULL DEFAULT '',
+  body TEXT NOT NULL DEFAULT '',             -- optional text, at most 600 characters
   status TEXT NOT NULL DEFAULT 'published' CHECK(status IN ('published','hidden')),
   hidden_reason TEXT, hidden_by TEXT, hidden_at TEXT,
   created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
-  UNIQUE(broker, reviewer)
+  UNIQUE(broker, reviewer)                   -- one review per member per broker
 );
 CREATE INDEX IF NOT EXISTS idx_reviews_broker ON broker_reviews(broker, status, created_at DESC);
 CREATE TABLE IF NOT EXISTS review_flags(review_id INTEGER NOT NULL, reporter TEXT NOT NULL, reason TEXT, created_at TEXT, PRIMARY KEY(review_id, reporter));
@@ -72,9 +70,6 @@ CREATE INDEX IF NOT EXISTS audit_action ON audit(action,id);
 CREATE TRIGGER IF NOT EXISTS audit_no_update BEFORE UPDATE ON audit BEGIN SELECT RAISE(ABORT,'audit log is append-only'); END;
 CREATE TRIGGER IF NOT EXISTS audit_no_delete BEFORE DELETE ON audit BEGIN SELECT RAISE(ABORT,'audit log is append-only'); END;
 `);
-
-
-
 const now = () => new Date().toISOString();
 
 // Upgrade databases created before reports recorded where they came from.
@@ -99,7 +94,6 @@ app.use(helmet({ contentSecurityPolicy: { directives: {
   crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' }, // Google and Apple sign-in talk to the page from a popup; the default 'same-origin' would cut that link
 } ));
 app.use(cookieParser());
-app.use(logger);
 
 app.use(express.json({ limit: '50kb' }));
 app.use('/api/', rateLimit({ windowMs: 60_000, limit: Number(E.API_RATE_LIMIT) || 60, standardHeaders: true, legacyHeaders: false }));
@@ -162,7 +156,7 @@ app.post('/api/auth/apple', csrf, wrap(async (req, res) => {
     u = db.prepare('SELECT * FROM users WHERE email=?').get(email);
     if (u && u.apple_sub && u.apple_sub !== sub) return res.status(409).json({ error: 'This email is linked to a different Apple account.' });
     if (u) db.prepare('UPDATE users SET apple_sub=? WHERE email=?').run(sub, email); // same verified email as an existing member: same person
-    else { db.prepare('INSERT INTO users(status, email, name, provider, apple_sub, created_at) VALUES(\'approved\', ?, ?, ?, ?, ?)').run(email, name, 'apple', sub, now()); u = { email }; }
+    else { db.prepare('INSERT INTO users(email,name,provider,apple_sub,created_at) VALUES(?,?,?,?,?)').run(email, name, 'apple', sub, now()); u = { email }; }
   }
   if (name) db.prepare("UPDATE users SET name=? WHERE email=? AND (name IS NULL OR name='')").run(name, u.email);
   issue(res, u.email); res.json({ ok: true });
@@ -849,22 +843,6 @@ app.use((err, req, res, next) => { // body too large, bad JSON, and anything une
 });
 require('./persist').attach(db);
 ps.backfill().catch(e => console.error('Supabase profiles sync failed (will retry):', e.message));
-app.post('/api/ai', async (req, res) => {
-  try {
-    const response = await fetch('https://api-endpoint', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${process.env.HUGGINGFACE_API_KEY}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(req.body)
-    });
-    const data = await response.json();
-    res.json(data);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
 const server = app.listen(Number(E.PORT) || 3000, () => console.log('Rishta Connect Global listening on ' + (E.PORT || 3000)));
 function shutdown(sig) { // let in-flight requests (and a running backup) finish, then close the database cleanly
   console.log(sig + ' received, shutting down');
@@ -873,13 +851,3 @@ function shutdown(sig) { // let in-flight requests (and a running backup) finish
 }
 process.on('SIGTERM', () => shutdown('SIGTERM'));
 process.on('SIGINT', () => shutdown('SIGINT'));
-const { sendIncompleteProfileEmail } = require('./mailer');
-
-app.post('/webhook/profile-incomplete', async (req, res) => {
-  const { email } = req.body;
-  if (email) {
-    await sendIncompleteProfileEmail(email);
-    res.status(200).send('Email trigger processed');
-  } else {
-    res.status(400).send('Email missing');
-  }
